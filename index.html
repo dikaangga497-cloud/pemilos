@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pemilihan OSIS</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4faff;
+        margin: 0;
+        padding: 20px;
+    }
+    .container {
+        max-width: 500px;
+        margin: auto;
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    .kandidat {
+        padding: 12px;
+        border: 1px solid #ddd;
+        margin-bottom: 12px;
+        border-radius: 10px;
+        background: #fdfdfd;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    button {
+        padding: 8px 12px;
+        border: none;
+        background: #1d9bf0;
+        color: white;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+    button:disabled {
+        background: #bbb;
+        cursor: not-allowed;
+    }
+    .hasil {
+        margin-top: 20px;
+        padding: 12px;
+        background: #eef7ff;
+        border-radius: 8px;
+    }
+    .bar {
+        height: 12px;
+        background: #1d9bf0;
+        border-radius: 6px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Pemilihan Ketua OSIS</h2>
+
+    <div id="kandidatList"></div>
+
+    <div class="hasil">
+        <h3>Hasil Sementara</h3>
+        <div id="hasil"></div>
+        <p><strong>Total Suara:</strong> <span id="totalVotes">0</span></p>
+    </div>
+
+    <button id="resetBtn" style="margin-top:15px; width:100%; background:#ff4757;">
+        Reset Semua Suara (Panitia)
+    </button>
+</div>
+
+<script>
+let candidates = [
+    { id: 1, name: "KAKA", votes: 0 },
+    { id: 2, name: "BAGUS", votes: 0 },
+    { id: 3, name: "ARINY", votes: 0 }
+];
+
+const LS_VOTED = "osis_voted";
+const LS_DATA = "osis_data";
+
+function loadData() {
+    const saved = localStorage.getItem(LS_DATA);
+    if (saved) candidates = JSON.parse(saved);
+}
+
+function saveData() {
+    localStorage.setItem(LS_DATA, JSON.stringify(candidates));
+}
+
+function hasVoted() {
+    return localStorage.getItem(LS_VOTED) !== null;
+}
+
+function doVote(id) {
+    if (hasVoted()) {
+        alert("Anda sudah memilih!");
+        return;
+    }
+
+    const c = candidates.find(x => x.id === id);
+    c.votes++;
+
+    saveData();
+    localStorage.setItem(LS_VOTED, id);
+
+    render();
+}
+
+function resetAll() {
+    if (!confirm("Apakah Anda yakin ingin mereset semua data?")) return;
+
+    candidates.forEach(c => c.votes = 0);
+    localStorage.removeItem(LS_VOTED);
+    saveData();
+    render();
+}
+
+function render() {
+    const list = document.getElementById("kandidatList");
+    const hasil = document.getElementById("hasil");
+    const totalVotes = candidates.reduce((a, b) => a + b.votes, 0);
+
+    document.getElementById("totalVotes").textContent = totalVotes;
+
+    list.innerHTML = "";
+    hasil.innerHTML = "";
+
+    candidates.forEach(c => {
+        let div = document.createElement("div");
+        div.className = "kandidat";
+
+        div.innerHTML = `
+            <strong>${c.name}</strong>
+            <button onclick="doVote(${c.id})" ${hasVoted() ? "disabled" : ""}>Pilih</button>
+        `;
+
+        list.appendChild(div);
+
+        // hasil
+        let percent = totalVotes ? Math.round((c.votes / totalVotes) * 100) : 0;
+
+        hasil.innerHTML += `
+            <p><strong>${c.name}</strong>: ${c.votes} suara (${percent}%)</p>
+            <div class="bar" style="width:${percent}%;"></div>
+        `;
+    });
+}
+
+document.getElementById("resetBtn").addEventListener("click", resetAll);
+
+loadData();
+render();
+</script>
+
+</body>
+</html><!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pemilihan OSIS</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4faff;
+        margin: 0;
+        padding: 20px;
+    }
+    .container {
+        max-width: 500px;
+        margin: auto;
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    .kandidat {
+        padding: 12px;
+        border: 1px solid #ddd;
+        margin-bottom: 12px;
+        border-radius: 10px;
+        background: #fdfdfd;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    button {
+        padding: 8px 12px;
+        border: none;
+        background: #1d9bf0;
+        color: white;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+    button:disabled {
+        background: #bbb;
+        cursor: not-allowed;
+    }
+    .hasil {
+        margin-top: 20px;
+        padding: 12px;
+        background: #eef7ff;
+        border-radius: 8px;
+    }
+    .bar {
+        height: 12px;
+        background: #1d9bf0;
+        border-radius: 6px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Pemilihan Ketua OSIS</h2>
+
+    <div id="kandidatList"></div>
+
+    <div class="hasil">
+        <h3>Hasil Sementara</h3>
+        <div id="hasil"></div>
+        <p><strong>Total Suara:</strong> <span id="totalVotes">0</span></p>
+    </div>
+
+    <button id="resetBtn" style="margin-top:15px; width:100%; background:#ff4757;">
+        Reset Semua Suara (Panitia)
+    </button>
+</div>
+
+<script>
+let candidates = [
+    { id: 1, name: "KAKA", votes: 0 },
+    { id: 2, name: "BAGUS", votes: 0 },
+    { id: 3, name: "ARINY", votes: 0 }
+];
+
+const LS_VOTED = "osis_voted";
+const LS_DATA = "osis_data";
+
+function loadData() {
+    const saved = localStorage.getItem(LS_DATA);
+    if (saved) candidates = JSON.parse(saved);
+}
+
+function saveData() {
+    localStorage.setItem(LS_DATA, JSON.stringify(candidates));
+}
+
+function hasVoted() {
+    return localStorage.getItem(LS_VOTED) !== null;
+}
+
+function doVote(id) {
+    if (hasVoted()) {
+        alert("Anda sudah memilih!");
+        return;
+    }
+
+    const c = candidates.find(x => x.id === id);
+    c.votes++;
+
+    saveData();
+    localStorage.setItem(LS_VOTED, id);
+
+    render();
+}
+
+function resetAll() {
+    if (!confirm("Apakah Anda yakin ingin mereset semua data?")) return;
+
+    candidates.forEach(c => c.votes = 0);
+    localStorage.removeItem(LS_VOTED);
+    saveData();
+    render();
+}
+
+function render() {
+    const list = document.getElementById("kandidatList");
+    const hasil = document.getElementById("hasil");
+    const totalVotes = candidates.reduce((a, b) => a + b.votes, 0);
+
+    document.getElementById("totalVotes").textContent = totalVotes;
+
+    list.innerHTML = "";
+    hasil.innerHTML = "";
+
+    candidates.forEach(c => {
+        let div = document.createElement("div");
+        div.className = "kandidat";
+
+        div.innerHTML = `
+            <strong>${c.name}</strong>
+            <button onclick="doVote(${c.id})" ${hasVoted() ? "disabled" : ""}>Pilih</button>
+        `;
+
+        list.appendChild(div);
+
+        // hasil
+        let percent = totalVotes ? Math.round((c.votes / totalVotes) * 100) : 0;
+
+        hasil.innerHTML += `
+            <p><strong>${c.name}</strong>: ${c.votes} suara (${percent}%)</p>
+            <div class="bar" style="width:${percent}%;"></div>
+        `;
+    });
+}
+
+document.getElementById("resetBtn").addEventListener("click", resetAll);
+
+loadData();
+render();
+</script>
+
+</body>
+</html>
